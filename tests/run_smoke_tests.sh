@@ -27,17 +27,17 @@ fail() {
 }
 
 version="$("$NVTOP" --version)"
-echo "$version" | grep -q '^nvtop version ' || fail "nvtop --version: $version"
+grep -q '^nvtop version ' <<<"$version" || fail "nvtop --version: $version"
 pass "$version"
 
-"$NVTOP" --help | grep -q 'Available options' || fail "nvtop --help"
+grep -q 'Available options' < <("$NVTOP" --help) || fail "nvtop --help"
 pass "usage"
 
 # runners have no GPU, where nvtop draws nothing but says so and exits, which also shows that
 # ncurses starts up with the entries compiled in
 if [ "$(uname -s)" = Linux ]; then
   out="$(TERM=xterm-256color TERMINFO=/nonexistent TERMINFO_DIRS=/nonexistent "$NVTOP" 2>&1 </dev/null || true)"
-  echo "$out" | grep -q 'No GPU to monitor' || fail "nvtop without a GPU: $out"
+  grep -q 'No GPU to monitor' <<<"$out" || fail "nvtop without a GPU: $out"
   pass "no GPU message"
 
   max="$(LC_ALL=C grep -aoh 'GLIBC_2\.[0-9]*' "$NVTOP" | sort -uV | tail -n 1)" || true
