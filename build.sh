@@ -70,7 +70,7 @@ GPUS+=(
 )
 
 MAKE="${MAKE:-$(command -v gmake || command -v make)}"
-"$MAKE" --version 2>/dev/null | grep -q 'GNU Make' || {
+grep -q 'GNU Make' < <("$MAKE" --version 2>/dev/null) || {
   echo "GNU make required" >&2
   exit 1
 }
@@ -185,7 +185,7 @@ if [ "$OS" = Linux ]; then
 else
   otool -L "$NVTOP_BIN"
   # only the system may supply libraries, not Homebrew or /usr/local
-  if otool -L "$NVTOP_BIN" | tail -n +2 | grep -q -v -E '^[[:space:]]+(/usr/lib/|/System/)'; then
+  if grep -q -v -E '^[[:space:]]+(/usr/lib/|/System/)' < <(otool -L "$NVTOP_BIN" | tail -n +2); then
     echo "ERROR: nvtop links a library that is not part of macOS" >&2
     exit 1
   fi
